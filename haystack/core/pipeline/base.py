@@ -1091,7 +1091,14 @@ class PipelineBase:  # noqa: PLW1641
             instance = self.graph.nodes[component_name]["instance"]
             if hasattr(instance, "close"):
                 logger.info("Closing component {component_name}...", component_name=component_name)
-                instance.close()
+                try:
+                    instance.close()
+                except Exception as exc:
+                    logger.warning(
+                        "Failed to close component {component_name}: {error}",
+                        component_name=component_name,
+                        error=str(exc),
+                    )
 
     async def close_async(self) -> None:
         """
@@ -1103,10 +1110,24 @@ class PipelineBase:  # noqa: PLW1641
             instance = self.graph.nodes[component_name]["instance"]
             if hasattr(instance, "close_async"):
                 logger.info("Closing component {component_name}...", component_name=component_name)
-                await instance.close_async()
+                try:
+                    await instance.close_async()
+                except Exception as exc:
+                    logger.warning(
+                        "Failed to close component {component_name}: {error}",
+                        component_name=component_name,
+                        error=str(exc),
+                    )
             elif hasattr(instance, "close"):
                 logger.info("Closing component {component_name}...", component_name=component_name)
-                instance.close()
+                try:
+                    instance.close()
+                except Exception as exc:
+                    logger.warning(
+                        "Failed to close component {component_name}: {error}",
+                        component_name=component_name,
+                        error=str(exc),
+                    )
 
     @staticmethod
     def _create_component_span(
